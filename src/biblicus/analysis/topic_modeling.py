@@ -4,6 +4,7 @@ Topic modeling analysis backend for Biblicus.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import string
@@ -31,6 +32,8 @@ from .models import (
     TopicModelingBerTopicConfig,
     TopicModelingBerTopicReport,
     TopicModelingConfiguration,
+    TopicModelingEmbeddingsConfig,
+    TopicModelingEmbeddingsReport,
     TopicModelingEntityRemovalConfig,
     TopicModelingEntityRemovalReport,
     TopicModelingKeyword,
@@ -337,14 +340,16 @@ def run_topic_modeling_for_documents(
 def _create_configuration_manifest(
     *, name: str, config: TopicModelingConfiguration
 ) -> AnalysisConfigurationManifest:
-    configuration_payload = json.dumps(
-        {
-            "analysis_id": TopicModelingBackend.analysis_id,
-            "name": name,
-            "config": config.model_dump(),
-        },
-        sort_keys=True,
-    )
+    payload: Dict[str, Any] = {
+        "analysis_id": TopicModelingBackend.analysis_id,
+        "name": name,
+        "config": config.model_dump(),
+    }
+    embeddings = config.bertopic_analysis.embeddings
+    if embeddings is not None:
+        # The vectors are part of the analysis: a different file under the same path is a different configuration.
+        payload["embeddings_sha256"] = _file_sha256(Path(embeddings.path))
+    configuration_payload = json.dumps(payload, sort_keys=True)
     configuration_id = hash_text(configuration_payload)
     return AnalysisConfigurationManifest(
         configuration_id=configuration_id,
@@ -1057,6 +1062,91 @@ def _apply_lexical_processing(
     return report, processed
 
 
+def _file_sha256(path: Path) -> str:
+    """SHA-256 of a file's bytes; a missing file is an error that names it."""
+    if not path.is_file():
+        raise ValueError(f"The embeddings file {path} does not exist.")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_embeddings(
+    *, documents: List[TopicModelingDocument], config: TopicModelingEmbeddingsConfig
+) -> Tuple[List[List[float]], TopicModelingEmbeddingsReport]:
+    """
+    Read the precomputed vectors for ``documents``, in document order.
+
+    The file is a JSON object of document identifier to vector. A document with no vector, and a vector of the wrong length, are errors that name the document;
+    nothing is embedded as a substitute.
+    """
+    path = Path(config.path)
+    digest = _file_sha256(path)
+    try:
+        table = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"The embeddings file {path} is not valid JSON.") from error
+    if not isinstance(table, dict):
+        raise ValueError(f"The embeddings file {path} must be a JSON object of document id to vector.")
+    vectors: List[List[float]] = []
+    for document in documents:
+        vector = table.get(document.document_id)
+        if vector is None:
+            raise ValueError(f"The embeddings file {path} has no vector for document {document.document_id}.")
+        if not isinstance(vector, list) or len(vector) != config.dimension:
+            raise ValueError(
+                f"The vector for document {document.document_id} must be a list of {config.dimension} numbers."
+            )
+        vectors.append([float(value) for value in vector])
+    report = TopicModelingEmbeddingsReport(
+        path=str(path), sha256=digest, dimension=config.dimension, documents=len(vectors)
+    )
+    return vectors, report
+
+
+class _LabelUsage:
+    """Sums the usage of the label model's replies: calls, tokens in and out, and cached tokens."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self.replies_with_usage = 0
+        self.input_tokens = 0
+        self.output_tokens = 0
+        self.cached_input_tokens = 0
+
+    def record(self, response: Any) -> None:
+        self.calls += 1
+        usage = getattr(response, "usage", None)
+        if usage is None:
+            return
+        self.replies_with_usage += 1
+        self.input_tokens += int(getattr(usage, "prompt_tokens", 0) or 0)
+        self.output_tokens += int(getattr(usage, "completion_tokens", 0) or 0)
+        details = getattr(usage, "prompt_tokens_details", None)
+        self.cached_input_tokens += int(getattr(details, "cached_tokens", 0) or 0)
+
+
+class _RecordingCompletions:
+    def __init__(self, completions: Any, usage: _LabelUsage) -> None:
+        self._completions = completions
+        self._usage = usage
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        response = self._completions.create(*args, **kwargs)
+        self._usage.record(response)
+        return response
+
+
+class _RecordingChat:
+    def __init__(self, chat: Any, usage: _LabelUsage) -> None:
+        self.completions = _RecordingCompletions(chat.completions, usage)
+
+
+class _RecordingClient:
+    """The OpenAI client the label model uses, with every chat reply's usage recorded."""
+
+    def __init__(self, client: Any, usage: _LabelUsage) -> None:
+        self.chat = _RecordingChat(client.chat, usage)
+
+
 def _run_bertopic(
     *,
     documents: List[TopicModelingDocument],
@@ -1119,10 +1209,16 @@ def _run_bertopic(
                 ) from import_error
             bertopic_kwargs["hdbscan_model"] = hdbscan.HDBSCAN(**config.hdbscan_model.parameters)
     representation_report = _representation_model_report(config.representation_model)
+    label_usage = _LabelUsage()
     if config.representation_model is not None and "representation_model" not in bertopic_kwargs:
         bertopic_kwargs["representation_model"] = _build_bertopic_representation_model(
             config=config.representation_model,
+            usage=label_usage,
         )
+    embeddings: Optional[List[List[float]]] = None
+    embeddings_report: Optional[TopicModelingEmbeddingsReport] = None
+    if config.embeddings is not None:
+        embeddings, embeddings_report = _load_embeddings(documents=documents, config=config.embeddings)
 
     topic_model = BERTopic(**bertopic_kwargs)
     texts = [document.text for document in documents]
@@ -1146,7 +1242,10 @@ def _run_bertopic(
         file=sys.stderr,
     )
     try:
-        assignments, _ = topic_model.fit_transform(texts)
+        if embeddings is not None:
+            assignments, _ = topic_model.fit_transform(texts, embeddings=_as_embedding_matrix(embeddings, is_fake=is_fake))
+        else:
+            assignments, _ = topic_model.fit_transform(texts)
     finally:
         stop_event.set()
         thread.join(timeout=1)
@@ -1191,6 +1290,7 @@ def _run_bertopic(
         umap_model=config.umap_model,
         hdbscan_model=config.hdbscan_model,
         representation_model=config.representation_model,
+        embeddings=embeddings_report,
         warnings=[],
         errors=[],
     )
@@ -1198,6 +1298,12 @@ def _run_bertopic(
         representation_report = representation_report.model_copy(
             update={
                 "status": TopicModelingStageStatus.COMPLETE,
+                "label_model_called": label_usage.calls > 0,
+                "calls": label_usage.calls,
+                "tokens_known": label_usage.replies_with_usage == label_usage.calls,
+                "input_tokens": label_usage.input_tokens if label_usage.replies_with_usage else None,
+                "output_tokens": label_usage.output_tokens if label_usage.replies_with_usage else None,
+                "cached_input_tokens": label_usage.cached_input_tokens if label_usage.replies_with_usage else None,
                 "topics_labeled": len(
                     [
                         topic
@@ -1233,7 +1339,18 @@ def _representation_model_report(
     )
 
 
-def _build_bertopic_representation_model(*, config: TopicModelingRepresentationModelConfig) -> Any:
+def _as_embedding_matrix(vectors: List[List[float]], *, is_fake: bool) -> Any:
+    """The vectors as the 2-D array BERTopic takes (a plain list for the test double, which has no numpy requirement)."""
+    if is_fake:
+        return vectors
+    import numpy
+
+    return numpy.asarray(vectors, dtype="float32")
+
+
+def _build_bertopic_representation_model(
+    *, config: TopicModelingRepresentationModelConfig, usage: Optional[_LabelUsage] = None
+) -> Any:
     if config.provider.value != "openai":
         raise ValueError("representation_model.provider must be 'openai'")
     try:
@@ -1250,6 +1367,8 @@ def _build_bertopic_representation_model(*, config: TopicModelingRepresentationM
         )
     api_key = LlmClientConfig(provider="openai", model=config.model).resolve_api_key()
     client = openai.OpenAI(api_key=api_key)
+    if usage is not None:
+        client = _RecordingClient(client, usage)
     try:
         from bertopic.representation import OpenAI as BerTopicOpenAI
     except ImportError as import_error:

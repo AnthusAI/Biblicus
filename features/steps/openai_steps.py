@@ -28,6 +28,7 @@ class _FakeOpenAiTranscriptionBehavior:
 class _FakeOpenAiChatBehavior:
     response: str
     match_text: Optional[str] = None
+    usage: Optional[tuple[int, int, int]] = None   # (prompt tokens, completion tokens, cached prompt tokens) the reply reports; None reports no usage
 
 
 @dataclass
@@ -311,9 +312,22 @@ def _install_fake_openai_module(context) -> None:
         def __init__(self, content: str, tool_calls: Optional[List[Any]] = None) -> None:
             self.message = _ChatCompletionMessage(content, tool_calls=tool_calls)
 
+    class _ChatCompletionUsage:
+        def __init__(self, prompt: int, completion: int, cached: int) -> None:
+            self.prompt_tokens = prompt
+            self.completion_tokens = completion
+            self.prompt_tokens_details = types.SimpleNamespace(cached_tokens=cached)
+
     class _ChatCompletionResult:
-        def __init__(self, content: str, tool_calls: Optional[List[Any]] = None) -> None:
+        def __init__(
+            self,
+            content: str,
+            tool_calls: Optional[List[Any]] = None,
+            usage: Optional[tuple[int, int, int]] = None,
+        ) -> None:
             self.choices = [_ChatCompletionChoice(content, tool_calls=tool_calls)]
+            if usage is not None:
+                self.usage = _ChatCompletionUsage(*usage)
 
     class _ToolFunction:
         def __init__(self, name: str, arguments: str) -> None:
@@ -334,9 +348,11 @@ def _install_fake_openai_module(context) -> None:
             prompt_text = "\n".join(str(message.get("content", "")) for message in messages)
             openai_module.last_chat_prompt = prompt_text  # type: ignore[attr-defined]
             response_text = ""
+            reply_usage = None
             for behavior in chat_behaviors:
                 if behavior.match_text is None or behavior.match_text in prompt_text:
                     response_text = behavior.response
+                    reply_usage = behavior.usage
                     break
 
             tool_queue = getattr(openai_module, "fake_tool_queue", [])
@@ -346,10 +362,10 @@ def _install_fake_openai_module(context) -> None:
             try:
                 payload = json.loads(response_text)
             except json.JSONDecodeError:
-                return _ChatCompletionResult(response_text)
+                return _ChatCompletionResult(response_text, usage=reply_usage)
 
             if not isinstance(payload, dict):
-                return _ChatCompletionResult(response_text)
+                return _ChatCompletionResult(response_text, usage=reply_usage)
 
             operations = payload.get("operations") or []
             tool_calls: List[Any] = []
@@ -509,6 +525,20 @@ def step_fake_openai_returns_chat_completion(context, response: str) -> None:
     _install_fake_openai_module(context)
     behaviors = _ensure_fake_openai_chat_behaviors(context)
     behaviors.append(_FakeOpenAiChatBehavior(response=response))
+
+
+@given(
+    'a fake OpenAI library is available that returns chat completion "{response}" reporting '
+    "{prompt:d} input tokens, {completion:d} output tokens and {cached:d} cached tokens for any prompt"
+)
+def step_fake_openai_returns_chat_completion_with_usage(
+    context, response: str, prompt: int, completion: int, cached: int
+) -> None:
+    _install_fake_openai_module(context)
+    behaviors = _ensure_fake_openai_chat_behaviors(context)
+    behaviors.append(
+        _FakeOpenAiChatBehavior(response=response, usage=(prompt, completion, cached))
+    )
 
 
 @given('a fake OpenAI library is available that returns chat completion "" for any prompt')
