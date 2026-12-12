@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "969ea4b4-96ed-4670-b8f1-f2461d1ba7e8",
+  "issue_id": "blbs-7e347d99-5d8c-4504-90ec-0dc8907f431c",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T06:47:07.038Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Report the label model's calls and tokens in the topic-modeling report",
+    "description": "Being written.",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": null,
+    "labels": []
+  }
+}

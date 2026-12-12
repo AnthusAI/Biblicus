@@ -1,0 +1,25 @@
+{
+  "id": "blbs-11bf7d5b-19a9-4549-b445-a2ee07ec38fa",
+  "title": "Release smoke run on a fixed sample of real documents",
+  "description": "Select a few hundred real corpus documents (frozen sample, stored outside the repo or as a manifest). Run every model-backed command on them before each release; fail on any crash or on drift in counts beyond a recorded tolerance. Acceptance: script plus workflow step, with a recorded baseline.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-0b30d0ff-8ee9-4ed6-80a7-8eca9aa89397",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:14.390716Z",
+  "updated_at": "2026-12-12T15:58:14.391087Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "f70e9808-2ea5-4478-8e31-06a42e5a8507",
+  "issue_id": "blbs-2fef6501-03ee-40e0-98f4-ba249b882811",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:57:45.193Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Release integrity: tag, PyPI and consumers agree",
+    "description": "Review findings 1 and 4. A merge to main publishes to a public PyPI package with no independent review, nothing verifies tag equals PyPI, and Papyrus lags releases. Done when: releases fail loudly on tag/PyPI mismatch, Papyrus pins are current and bumped automatically, and release PRs get an independent review identity.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}

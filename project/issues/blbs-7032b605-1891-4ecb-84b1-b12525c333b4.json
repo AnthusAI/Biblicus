@@ -24,27 +24,22 @@
       }
     },
     {
-      "id": "a572e1ce-8ddd-44ca-9bb3-07e52586d0c5",
-      "author": "home",
-      "text": "Done 2026-10-23: Contact us is live on every Biblicus docs page (cta=docs, hotfixes #111/#113) and every API reference page (cta=api-reference, PR 114, released with 1.16.0). Verified in the live HTML of index and api-reference/TESTING.html; https://anth.us/engage/?solution=Biblicus&cta=docs returns 200. Confirmed by the Prospectus session.",
-      "created_at": "2026-10-23T13:26:13.982602Z",
-      "comment_type": "default",
-      "agent": {
-        "platform": "claude-code",
-        "model": "claude-opus-5-5",
-        "name": "claude"
-      }
+      "id": "e9fb50c0-c095-4469-836c-164d5d857ca2",
+      "author": "unknown",
+      "text": "Footer link live since 22 Oct (PR 114, hotfix 111). Supersedes PR 118.",
+      "created_at": "2026-12-12T15:58:46.406469Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-22T15:15:39.224031Z",
-  "updated_at": "2026-10-23T13:26:14.457385Z",
-  "closed_at": "2026-10-23T13:26:14.457344Z",
+  "updated_at": "2026-12-12T15:58:46.749254Z",
+  "closed_at": "2026-12-12T15:58:46.749003Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
   "agent": {
     "platform": "claude-code",
     "model": "claude-sonnet-5-5",
     "name": "claude"
-  },
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {}
+  }
 }
