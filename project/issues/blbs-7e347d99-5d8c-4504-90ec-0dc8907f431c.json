@@ -1,0 +1,25 @@
+{
+  "id": "blbs-7e347d99-5d8c-4504-90ec-0dc8907f431c",
+  "title": "Report the label model's calls and tokens in the topic-modeling report",
+  "description": "Asked for by Papyrus initiative PPY-2bb2a9 (trend discovery), story PPY-db5dfc.\n\nWhen a BERTopic representation model writes topic labels, Papyrus has to price those calls in its spend ledger and count them against a site's weekly AI budget. The report (`report.representation_model`) does not say how many calls were made or how many tokens they used.\n\nScope:\n- `report.representation_model` gains: model, calls, input tokens, output tokens and cached input tokens, summed over the fit, read from each reply's usage.\n- A reply with no usage still counts as a call and the report says the tokens are unknown.\n- No change to labels or to the fit.\n- Docs: docs/topic-modeling.md.\n\n```gherkin\nFeature: Label model usage is reported\n\n  Scenario: A fit with labels reports its calls and tokens\n    Given topic modeling with a representation model\n    When the fit finishes\n    Then the report gives the model, the number of calls and the tokens in and out\n\n  Scenario: A reply with no usage is still counted\n    Given a reply that carries no usage\n    Then the call is counted and the tokens are reported as unknown\n\n  Scenario: No representation model, no usage\n    Given topic modeling with no representation model\n    Then the report says no label model was called\n```",
+  "type": "story",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T06:47:07.038288Z",
+  "updated_at": "2026-12-12T09:04:02.111213Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "trend-discovery planning agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

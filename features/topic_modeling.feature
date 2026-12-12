@@ -186,7 +186,7 @@ Feature: Topic modeling analysis
           nr_topics: 1
         representation_model:
           provider: openai
-          model: gpt-5.4-mini
+          model: gpt-6-luna
           prompt_template: "Name this topic from [KEYWORDS] and [DOCUMENTS]."
           nr_docs: 3
           delay_in_seconds: 0
@@ -194,7 +194,7 @@ Feature: Topic modeling analysis
     And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
     Then the BERTopic constructor received a representation model
     And the OpenAI client was configured with the scenario API key
-    And the BERTopic representation model used OpenAI model "gpt-5.4-mini"
+    And the BERTopic representation model used OpenAI model "gpt-6-luna"
     And the topic analysis output includes topic label "Specific Label"
     And the topic analysis output label source is "llm"
     And the OpenAI chat request omitted parameter "stop"
@@ -223,7 +223,7 @@ Feature: Topic modeling analysis
           nr_topics: 1
         representation_model:
           provider: openai
-          model: gpt-5.4-mini
+          model: gpt-6-luna
           prompt_template: "Name this topic from [KEYWORDS] and [DOCUMENTS]."
       """
     And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
@@ -254,7 +254,7 @@ Feature: Topic modeling analysis
           nr_topics: 1
         representation_model:
           provider: openai
-          model: gpt-5.4-mini
+          model: gpt-6-luna
           prompt_template: "Name this topic from [KEYWORDS] and [DOCUMENTS]."
       """
     And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
@@ -1072,3 +1072,313 @@ Feature: Topic modeling analysis
     When I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml"
     Then the command fails with exit code 2
     And standard error includes "Topic analysis requires an extraction snapshot to supply text inputs"
+
+  Scenario: Supplied vectors are used and nothing is embedded
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I ingest the text "Beta note" with title "Beta" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a vector file "vectors.json" gives every ingested document the vector "0.1,0.2,0.3"
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the topic analysis output includes topic label "alpha"
+    And the BERTopic fit received 2 precomputed vectors of length 3
+    And no embedding model was given to BERTopic
+
+  Scenario: A missing vector is an error
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I ingest the text "Beta note" with title "Beta" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a vector file "vectors.json" gives every ingested document but the last the vector "0.1,0.2,0.3"
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the command fails with exit code 2
+    And standard error names the last ingested document as lacking a vector
+    And nothing was embedded as a substitute
+
+  Scenario: A vector of the wrong length is an error
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a vector file "vectors.json" gives every ingested document the vector "0.1,0.2"
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the command fails with exit code 2
+    And standard error includes "must be a list of 3 numbers"
+
+  Scenario: A vector file that is not usable is an error
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: absent.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the command fails with exit code 2
+    And standard error includes "absent.json does not exist"
+
+  Scenario: A vector file that is not JSON is an error
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "vectors.json" exists with content:
+      """
+      this is not json
+      """
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the command fails with exit code 2
+    And standard error includes "is not valid JSON"
+
+  Scenario: A vector file that is not an object is an error
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "vectors.json" exists with content:
+      """
+      [1, 2, 3]
+      """
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the command fails with exit code 2
+    And standard error includes "must be a JSON object of document id to vector"
+
+  Scenario: The manifest records the vector source
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a vector file "vectors.json" gives every ingested document the vector "0.1,0.2,0.3"
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        embeddings:
+          path: vectors.json
+          dimension: 3
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the BERTopic analysis report names the vector file "vectors.json" and its hash
+
+  Scenario: Without a vector file nothing changes
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        parameters:
+          nr_topics: 1
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then BERTopic was given no precomputed vectors
+    And the BERTopic analysis report names no vector file
+
+  Scenario: A fit with labels reports its calls and tokens
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    And a fake OpenAI library is available that returns chat completion "Specific Label" reporting 120 input tokens, 8 output tokens and 100 cached tokens for any prompt
+    And an OpenAI API key is configured for this scenario
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        parameters:
+          nr_topics: 1
+        representation_model:
+          provider: openai
+          model: gpt-6-luna
+          delay_in_seconds: 0
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the label model report gives model "gpt-6-luna", 1 call, 120 input tokens, 8 output tokens and 100 cached tokens
+    And the label model report says the tokens are known
+
+  Scenario: A reply with no usage is still counted
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    And a fake OpenAI library is available that returns chat completion "Specific Label" for any prompt
+    And an OpenAI API key is configured for this scenario
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        parameters:
+          nr_topics: 1
+        representation_model:
+          provider: openai
+          model: gpt-6-luna
+          delay_in_seconds: 0
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the label model report counts 1 call and says the tokens are unknown
+
+  Scenario: No representation model, no usage
+    Given I initialized a corpus at "corpus"
+    And a fake BERTopic library is available with topic assignments "0" and keywords:
+      | topic_id | keywords   |
+      | 0        | alpha,beta |
+    When I ingest the text "Alpha note" with title "Alpha" and tags "t" into corpus "corpus"
+    And I build a "pipeline" extraction snapshot in corpus "corpus" with stages:
+      | extractor_id      | config_json |
+      | pass-through-text | {}          |
+    And a configuration file "topic.yml" exists with content:
+      """
+      schema_version: 1
+      text_source: {}
+      llm_extraction:
+        enabled: false
+      lexical_processing:
+        enabled: false
+      bertopic_analysis:
+        parameters:
+          nr_topics: 1
+      """
+    And I snapshot a topic analysis in corpus "corpus" using configuration "topic.yml" and the latest extraction snapshot
+    Then the label model report says no label model was called
+
+  Scenario: Precomputed vectors become the matrix BERTopic takes
+    Then the embedding matrix helper returns a float32 array of shape 2 by 3
