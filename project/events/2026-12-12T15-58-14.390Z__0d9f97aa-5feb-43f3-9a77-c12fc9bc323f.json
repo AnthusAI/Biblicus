@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "0d9f97aa-5feb-43f3-9a77-c12fc9bc323f",
+  "issue_id": "blbs-11bf7d5b-19a9-4549-b445-a2ee07ec38fa",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:58:14.390Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Release smoke run on a fixed sample of real documents",
+    "description": "Select a few hundred real corpus documents (frozen sample, stored outside the repo or as a manifest). Run every model-backed command on them before each release; fail on any crash or on drift in counts beyond a recorded tolerance. Acceptance: script plus workflow step, with a recorded baseline.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "blbs-0b30d0ff-8ee9-4ed6-80a7-8eca9aa89397",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}
