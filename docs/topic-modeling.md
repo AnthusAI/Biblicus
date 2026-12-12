@@ -154,6 +154,7 @@ Topic modeling configurations use a strict schema. Unknown fields or type mismat
 - `bertopic_analysis.umap_model.parameters`: Mapping forwarded to `umap.UMAP`.
 - `bertopic_analysis.hdbscan_model.parameters`: Mapping forwarded to `hdbscan.HDBSCAN`.
 - `bertopic_analysis.representation_model`: Optional BERTopic representation model configuration.
+- `bertopic_analysis.embeddings`: Optional precomputed vectors (`path`, `dimension`); see "Precomputed embeddings".
 
 ### BERTopic representation model
 
@@ -338,3 +339,20 @@ match the keywords, adjust lexical processing or increase `min_topic_size` to re
 - Using too few documents for BERTopic defaults (aim for at least 16, and for hundreds before relying on cluster identity across runs).
 - Forgetting to enable stop words and ending up with filler topics.
 - Comparing runs that used different extraction prompts or lexical settings.
+
+### Precomputed embeddings
+
+By default BERTopic embeds every document on every fit. A caller that already holds one vector per document (Papyrus stores a summary vector per Reference) can pass them in, so many small fits embed nothing and the embedding model, and torch with it, is never loaded.
+
+```yaml
+bertopic_analysis:
+  embeddings:
+    path: vectors.json
+    dimension: 384
+```
+
+`vectors.json` is a JSON object that maps each document identifier to its vector (a list of `dimension` numbers). The vectors are passed to `fit_transform(texts, embeddings=...)` in document order. A document with no vector, a vector of the wrong length, a file that is missing or is not a JSON object is an error that names the document or file; nothing is embedded as a substitute. The report records the source: `report.bertopic_analysis.embeddings` holds `path`, `sha256` (of the file's bytes), `dimension` and `documents`, and the file's hash is part of the analysis configuration identity, so a different file under the same path is a different snapshot. Without `embeddings` nothing changes. Where the vectors come from and what is done with the topics belongs to the caller.
+
+### Label model usage
+
+When a representation model writes the labels, `report.representation_model` says what that cost: `label_model_called`, `calls`, `input_tokens`, `output_tokens` and `cached_input_tokens`, summed over the fit from each reply's `usage`. A reply with no usage still counts as a call; `tokens_known` is then `false` and the token counts cover only the replies that reported usage (they are `null` when none did). With no representation model the report says no label model was called (`label_model_called: false`, `calls: 0`). Labels and the fit are unchanged.

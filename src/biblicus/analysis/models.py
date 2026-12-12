@@ -561,6 +561,23 @@ class TopicModelingRepresentationModelConfig(AnalysisSchemaModel):
         return self
 
 
+class TopicModelingEmbeddingsConfig(AnalysisSchemaModel):
+    """
+    Precomputed document embeddings for BERTopic.
+
+    The file is a JSON object that maps each document identifier to its vector. When it is given, the vectors are passed to BERTopic in
+    document order and no embedding model is loaded; a document with no vector is an error.
+
+    :ivar path: Path of the JSON vector file.
+    :vartype path: str
+    :ivar dimension: Length every vector must have.
+    :vartype dimension: int
+    """
+
+    path: str = Field(min_length=1)
+    dimension: int = Field(ge=1)
+
+
 class TopicModelingBerTopicConfig(AnalysisSchemaModel):
     """
     Configuration for BERTopic analysis.
@@ -575,6 +592,8 @@ class TopicModelingBerTopicConfig(AnalysisSchemaModel):
     :vartype hdbscan_model: TopicModelingComponentConfig or None
     :ivar representation_model: BERTopic representation model configuration.
     :vartype representation_model: TopicModelingRepresentationModelConfig or None
+    :ivar embeddings: Precomputed embeddings; when set, nothing is embedded.
+    :vartype embeddings: TopicModelingEmbeddingsConfig or None
     """
 
     parameters: Dict[str, Any] = Field(default_factory=dict)
@@ -582,6 +601,7 @@ class TopicModelingBerTopicConfig(AnalysisSchemaModel):
     umap_model: Optional[TopicModelingComponentConfig] = None
     hdbscan_model: Optional[TopicModelingComponentConfig] = None
     representation_model: Optional[TopicModelingRepresentationModelConfig] = None
+    embeddings: Optional[TopicModelingEmbeddingsConfig] = None
 
 
 class TopicModelingLlmFineTuningConfig(AnalysisSchemaModel):
@@ -809,6 +829,26 @@ class TopicModelingLexicalProcessingReport(AnalysisSchemaModel):
     collapse_whitespace: bool
 
 
+class TopicModelingEmbeddingsReport(AnalysisSchemaModel):
+    """
+    The precomputed vectors a fit used.
+
+    :ivar path: Path of the vector file.
+    :vartype path: str
+    :ivar sha256: SHA-256 of the file's bytes.
+    :vartype sha256: str
+    :ivar dimension: Length of every vector.
+    :vartype dimension: int
+    :ivar documents: Count of documents whose vector was used.
+    :vartype documents: int
+    """
+
+    path: str
+    sha256: str
+    dimension: int = Field(ge=1)
+    documents: int = Field(ge=0)
+
+
 class TopicModelingBerTopicReport(AnalysisSchemaModel):
     """
     Report for the BERTopic analysis stage.
@@ -829,6 +869,8 @@ class TopicModelingBerTopicReport(AnalysisSchemaModel):
     :vartype hdbscan_model: TopicModelingComponentConfig or None
     :ivar representation_model: Representation model configuration applied to BERTopic.
     :vartype representation_model: TopicModelingRepresentationModelConfig or None
+    :ivar embeddings: The precomputed vectors used, or None when documents were embedded.
+    :vartype embeddings: TopicModelingEmbeddingsReport or None
     :ivar warnings: Warning messages.
     :vartype warnings: list[str]
     :ivar errors: Error messages.
@@ -843,6 +885,7 @@ class TopicModelingBerTopicReport(AnalysisSchemaModel):
     umap_model: Optional[TopicModelingComponentConfig] = None
     hdbscan_model: Optional[TopicModelingComponentConfig] = None
     representation_model: Optional[TopicModelingRepresentationModelConfig] = None
+    embeddings: Optional[TopicModelingEmbeddingsReport] = None
     warnings: List[str] = Field(default_factory=list)
     errors: List[str] = Field(default_factory=list)
 
@@ -859,6 +902,18 @@ class TopicModelingRepresentationModelReport(AnalysisSchemaModel):
     :vartype model: str or None
     :ivar topics_labeled: Count of topics labeled by the representation model.
     :vartype topics_labeled: int
+    :ivar label_model_called: Whether a label model was called at all.
+    :vartype label_model_called: bool
+    :ivar calls: Count of label-model calls over the fit.
+    :vartype calls: int
+    :ivar tokens_known: False when any reply carried no usage, so the token counts are a lower bound.
+    :vartype tokens_known: bool
+    :ivar input_tokens: Input tokens summed over the replies that reported usage, or None when none did.
+    :vartype input_tokens: int or None
+    :ivar output_tokens: Output tokens summed over the replies that reported usage, or None when none did.
+    :vartype output_tokens: int or None
+    :ivar cached_input_tokens: Cached input tokens summed over the replies that reported usage, or None when none did.
+    :vartype cached_input_tokens: int or None
     :ivar warnings: Warning messages.
     :vartype warnings: list[str]
     :ivar errors: Error messages.
@@ -869,6 +924,12 @@ class TopicModelingRepresentationModelReport(AnalysisSchemaModel):
     provider: Optional[str] = None
     model: Optional[str] = None
     topics_labeled: int = Field(ge=0)
+    label_model_called: bool = False
+    calls: int = Field(default=0, ge=0)
+    tokens_known: bool = True
+    input_tokens: Optional[int] = Field(default=None, ge=0)
+    output_tokens: Optional[int] = Field(default=None, ge=0)
+    cached_input_tokens: Optional[int] = Field(default=None, ge=0)
     warnings: List[str] = Field(default_factory=list)
     errors: List[str] = Field(default_factory=list)
 

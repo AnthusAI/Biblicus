@@ -90,7 +90,8 @@ def _install_fake_bertopic_module(context, *, use_fake_marker: bool) -> None:
             self._assignments: List[int] = []
             self._documents: List[str] = []
 
-        def fit_transform(self, documents, y=None):  # type: ignore[no-untyped-def]
+        def fit_transform(self, documents, y=None, embeddings=None):  # type: ignore[no-untyped-def]
+            behavior.last_embeddings = embeddings  # type: ignore[attr-defined]
             self._documents = [str(doc) for doc in documents]
             behavior.last_documents = list(self._documents)
             behavior.last_y = list(y) if y is not None else []
@@ -662,3 +663,127 @@ def step_topic_analysis_output_uses_latest_extraction(context) -> None:
     extraction_snapshot = run_input["extraction_snapshot"]
     assert extraction_snapshot["extractor_id"] == context.last_extractor_id
     assert extraction_snapshot["snapshot_id"] == context.last_extraction_snapshot_id
+
+
+def _write_vector_file(context, name: str, vector: str, *, skip_last: bool) -> None:
+    workdir = getattr(context, "workdir", None)
+    assert workdir is not None
+    values = [float(token) for token in vector.split(",")]
+    identifiers = list(context.ingested_ids)
+    if skip_last:
+        identifiers = identifiers[:-1]
+    (Path(workdir) / name).write_text(
+        json.dumps({identifier: values for identifier in identifiers}), encoding="utf-8"
+    )
+
+
+@given('a vector file "{name}" gives every ingested document the vector "{vector}"')
+@when('a vector file "{name}" gives every ingested document the vector "{vector}"')
+def step_vector_file_for_every_document(context, name: str, vector: str) -> None:
+    _write_vector_file(context, name, vector, skip_last=False)
+
+
+@given(
+    'a vector file "{name}" gives every ingested document but the last the vector "{vector}"'
+)
+@when(
+    'a vector file "{name}" gives every ingested document but the last the vector "{vector}"'
+)
+def step_vector_file_lacking_last_document(context, name: str, vector: str) -> None:
+    _write_vector_file(context, name, vector, skip_last=True)
+
+
+@then("the BERTopic fit received {count:d} precomputed vectors of length {length:d}")
+def step_bertopic_received_vectors(context, count: int, length: int) -> None:
+    embeddings = getattr(_ensure_fake_bertopic_behavior(context), "last_embeddings", None)
+    assert embeddings is not None
+    assert len(embeddings) == count and all(len(row) == length for row in embeddings), embeddings
+
+
+@then("no embedding model was given to BERTopic")
+def step_bertopic_no_embedding_model(context) -> None:
+    kwargs = _ensure_fake_bertopic_behavior(context).last_kwargs
+    assert kwargs.get("embedding_model") is None, kwargs
+
+
+
+@then("standard error names the last ingested document as lacking a vector")
+def step_error_names_document_lacking_vector(context) -> None:
+    identifier = context.ingested_ids[-1]
+    assert f"has no vector for document {identifier}" in context.last_result.stderr, context.last_result.stderr
+
+
+@then("nothing was embedded as a substitute")
+def step_nothing_embedded_as_substitute(context) -> None:
+    assert getattr(_ensure_fake_bertopic_behavior(context), "last_embeddings", None) is None
+    assert _ensure_fake_bertopic_behavior(context).last_documents == []
+
+
+@then('the BERTopic analysis report names the vector file "{name}" and its hash')
+def step_report_names_vector_file(context, name: str) -> None:
+    import hashlib
+
+    embeddings = context.last_analysis_output["report"]["bertopic_analysis"]["embeddings"]
+    path = Path(context.workdir) / name
+    assert Path(embeddings["path"]).name == name
+    assert embeddings["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert embeddings["dimension"] == 3 and embeddings["documents"] == 1
+
+
+@then("BERTopic was given no precomputed vectors")
+def step_bertopic_given_no_vectors(context) -> None:
+    assert getattr(_ensure_fake_bertopic_behavior(context), "last_embeddings", None) is None
+
+
+@then("the BERTopic analysis report names no vector file")
+def step_report_names_no_vector_file(context) -> None:
+    assert context.last_analysis_output["report"]["bertopic_analysis"]["embeddings"] is None
+
+
+def _label_report(context) -> dict:
+    return context.last_analysis_output["report"]["representation_model"]
+
+
+@then(
+    'the label model report gives model "{model}", {calls:d} call, {input_tokens:d} input tokens, '
+    "{output_tokens:d} output tokens and {cached:d} cached tokens"
+)
+def step_label_report_gives_usage(
+    context, model: str, calls: int, input_tokens: int, output_tokens: int, cached: int
+) -> None:
+    report = _label_report(context)
+    assert report["model"] == model and report["calls"] == calls, report
+    assert (report["input_tokens"], report["output_tokens"], report["cached_input_tokens"]) == (
+        input_tokens,
+        output_tokens,
+        cached,
+    ), report
+    assert report["label_model_called"] is True
+
+
+@then("the label model report says the tokens are known")
+def step_label_report_tokens_known(context) -> None:
+    assert _label_report(context)["tokens_known"] is True
+
+
+@then("the label model report counts {calls:d} call and says the tokens are unknown")
+def step_label_report_tokens_unknown(context, calls: int) -> None:
+    report = _label_report(context)
+    assert report["calls"] == calls and report["tokens_known"] is False, report
+    assert report["input_tokens"] is None and report["output_tokens"] is None and report["cached_input_tokens"] is None, report
+
+
+@then("the label model report says no label model was called")
+def step_label_report_no_label_model(context) -> None:
+    report = _label_report(context)
+    assert report["label_model_called"] is False and report["calls"] == 0, report
+    assert report["input_tokens"] is None and report["status"] == "skipped", report
+
+
+@then("the embedding matrix helper returns a float32 array of shape {rows:d} by {columns:d}")
+def step_embedding_matrix_helper(context, rows: int, columns: int) -> None:
+    from biblicus.analysis import topic_modeling
+
+    matrix = topic_modeling._as_embedding_matrix([[0.1] * columns for _ in range(rows)], is_fake=False)
+    assert matrix.shape == (rows, columns) and str(matrix.dtype) == "float32"
+    assert topic_modeling._as_embedding_matrix([[1.0]], is_fake=True) == [[1.0]]
