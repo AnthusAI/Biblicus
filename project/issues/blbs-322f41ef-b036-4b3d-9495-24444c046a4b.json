@@ -3,23 +3,31 @@
   "title": "Use gpt-6-luna for every OpenAI language model call",
   "description": "Ryan's rule (2026-11-02): all LLM calls use GPT 6 Luna. Moves web_transform MODEL, topic-modeling and html-structured and reinforcement-memory defaults, shipped configurations and docs off gpt-5.4-mini, gpt-5.4-nano, gpt-5.6-luna and gpt-4o-mini. Speech-to-text audio models are not language models and stay.",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
   "parent": null,
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e8228466-50b3-4ca8-8a1f-fa829fbd91bf",
+      "author": "unknown",
+      "text": "Merged in PR 124 on 9 Dec, released in 1.17.0. Closed by the 12 Dec board reconciliation.",
+      "created_at": "2026-12-12T15:58:44.338120Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-11-02T23:09:23.540511Z",
-  "updated_at": "2026-11-02T23:09:31.123915Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T15:58:44.703840Z",
+  "closed_at": "2026-12-12T15:58:44.703545Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "claude-sonnet-5-5",
     "name": "Claude Code"
-  },
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {}
+  }
 }

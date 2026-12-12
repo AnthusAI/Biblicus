@@ -1,0 +1,25 @@
+{
+  "id": "blbs-77123ded-7501-4fd5-a5f5-655f5f321295",
+  "title": "Enable delete head branches on merge for Biblicus and Papyrus",
+  "description": "21 merged branches piled up again. Needs repo admin: gh api -X PATCH repos/AnthusAI/Biblicus -f delete_branch_on_merge=true (same for Papyrus), then delete the 21 merged branches. Acceptance: setting true on both; no merged branches remain.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-b092828a-db98-4b52-9a1a-ffdd4dc2aea7",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:17.331885Z",
+  "updated_at": "2026-12-12T15:58:17.332139Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

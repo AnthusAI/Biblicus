@@ -1,0 +1,25 @@
+{
+  "id": "blbs-e49fcb42-2de0-4dea-82e0-9df9d5b1e6d8",
+  "title": "Run Papyrus BiblicusRunner tests against the candidate wheel; pin Tactus ref",
+  "description": "The release gate tests Tactus main (moving target) against the wheel. Pin the Tactus ref and add Papyrus BiblicusRunner tests to the gate. Acceptance: gate fails on a wheel that breaks Papyrus.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-2fef6501-03ee-40e0-98f4-ba249b882811",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:13.515296Z",
+  "updated_at": "2026-12-12T15:58:13.515563Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}
