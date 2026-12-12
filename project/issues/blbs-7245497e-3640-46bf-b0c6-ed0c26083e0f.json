@@ -1,0 +1,25 @@
+{
+  "id": "blbs-7245497e-3640-46bf-b0c6-ed0c26083e0f",
+  "title": "Rule: the feature PR closes its own issue",
+  "description": "Update AGENTS.md and CONTRIBUTING_AGENT.md so the issue is set to closed in the same PR that fixes it, and add a CI check (or kanbus validation) that fails a feature PR whose linked issue is still open/in_progress. Acceptance: documented rule plus a failing example in a test.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-957ce8ed-5631-4c1f-9a24-7c129a9d1a2f",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:10.763329Z",
+  "updated_at": "2026-12-12T15:58:10.763635Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

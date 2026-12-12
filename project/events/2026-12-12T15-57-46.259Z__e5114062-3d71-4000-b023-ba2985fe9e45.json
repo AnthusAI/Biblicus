@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "e5114062-3d71-4000-b023-ba2985fe9e45",
+  "issue_id": "blbs-b092828a-db98-4b52-9a1a-ffdd4dc2aea7",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:57:46.259Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Public repo hygiene",
+    "description": "Review finding 6. Stale GitHub issues, agent session reports published as docs, history leaks, auto-delete of merged branches.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}
