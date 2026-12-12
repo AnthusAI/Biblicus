@@ -1340,7 +1340,7 @@ def _representation_model_report(
 
 
 def _as_embedding_matrix(vectors: List[List[float]], *, is_fake: bool) -> Any:
-    """The vectors as the 2-D array BERTopic takes (a plain list for the test double, which has no numpy requirement)."""
+    """Return the vectors as the 2-D array BERTopic takes (a plain list for the test double, which has no numpy requirement)."""
     if is_fake:
         return vectors
     import numpy
