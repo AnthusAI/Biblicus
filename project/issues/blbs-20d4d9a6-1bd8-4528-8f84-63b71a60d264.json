@@ -3,7 +3,7 @@
   "title": "GLiNER2 span beyond window crashes typed-entities run",
   "description": "extract typed-entities with the gliner2 backend raises IndexError in _trim_span when the model returns a span whose end exceeds the window (offset drift on unusual Unicode). One malformed span failed a 1,375-document run. Expected: spans are clamped to the window, wholly out-of-range spans are dropped and counted in a log message; never fails the document.",
   "type": "bug",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": null,
@@ -46,17 +46,24 @@
         "model": "Sonnet 5.5",
         "name": "Biblicus Span Fix"
       }
+    },
+    {
+      "id": "3bfade4d-d039-4e08-b07a-762c0742699d",
+      "author": "unknown",
+      "text": "Fixed in PR 119, shipped in 1.16.1 (2 Nov). Closed by the 12 Dec board reconciliation.",
+      "created_at": "2026-12-12T15:58:43.500385Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-11-02T06:16:18.195268Z",
-  "updated_at": "2026-11-02T06:22:12.910231Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T15:58:43.915466Z",
+  "closed_at": "2026-12-12T15:58:43.915156Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
   "agent": {
     "platform": "claude_code",
     "model": "Sonnet 5.5",
     "name": "Biblicus Span Fix"
-  },
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {}
+  }
 }
