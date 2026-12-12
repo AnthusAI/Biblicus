@@ -31,13 +31,6 @@ datasets/
 
 # Dashboard app
 node_modules/
-apps/dashboard/node_modules/
-apps/dashboard/.amplify/
-apps/dashboard/amplify_outputs*
-apps/dashboard/amplifyconfiguration*
-apps/dashboard/dist/
-apps/dashboard/dist-ssr/
-apps/dashboard/.vite/
 project/.cache/index.json
 
 # Local run output (never tracked)
