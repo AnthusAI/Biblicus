@@ -3,7 +3,7 @@
   "title": "Drop the supervised loop and recommendation labels before they reach main",
   "description": "## Goal\nKeep Biblicus a feature and evidence engine. Learned decisions belong to Cyclotron.\n\n## Work (after blbs-12b984)\n- `topic_classifier.py` (2,051 lines on the curation branch): keep document vectors, keyword evidence and seed-topic projection as unsupervised signals. Remove the supervised, review-driven loop (training from reviewed seed items and steering feedback that behaves as a learned classifier).\n- `steering_proposals.py`: remove the `recommendation` field (`recommend`, `do_not_recommend`, `needs_clarification`). Proposals stay proposals. Papyrus `AGENTS.md` already treats these as agent labels, not review actions, so no Papyrus review logic depends on them; confirm by grep before removing.\n- Update features, docs and the Papyrus consumer notes in the same PR. Specs first.\n\n## Decision context\nCyclotron (AnthusAI/Cyclotron) is one recurring yes/no decision with a batched decision model, an ML model fitted on human labels, an LLM optimizer, and a review program. Its own docs say its review-rate defaults are placeholders and no accuracy figure comes from real reviewers, so this removal must not happen until the shadow-mode task shows it works on Papyrus labels.",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
@@ -24,27 +24,22 @@
       }
     },
     {
-      "id": "7575b40e-afb9-47be-a78d-9ae4c49fb08c",
-      "author": "home",
-      "text": "Blocked on blbs-67eb7d (in progress, owned by the Cyclotron session): Cyclotron runs in shadow on up to 300 pending p.apyr.us ai-ml-research References, and Ryan's accept/reject reviews supply the labels. Unblock when its report (accuracy, per-class precision/recall, Brier score, reliability bins, disagreements) supports promotion. Papyrus still depends on recommendation (categories_steering.py reviewRecommended) and on topic-classifier train/project, so removal needs a Papyrus migration first.",
-      "created_at": "2026-10-23T13:26:31.256618Z",
-      "comment_type": "default",
-      "agent": {
-        "platform": "claude-code",
-        "model": "claude-opus-5-5",
-        "name": "claude"
-      }
+      "id": "83c84315-d42b-4bf7-a4e2-5436b7f338ca",
+      "author": "unknown",
+      "text": "Ryan chose 'keep the supervised loop' on 12 Dec: no shadow result in seven weeks, and Papyrus depends on the recommendation field and topic-classifier training. Closed; revisit only if a Cyclotron comparison is recorded.",
+      "created_at": "2026-12-12T17:17:59.289832Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-10-17T16:41:04.495481Z",
-  "updated_at": "2026-10-23T13:26:31.256656Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T17:17:59.664194Z",
+  "closed_at": "2026-12-12T17:17:59.663924Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
   "agent": {
     "platform": "claude-code",
     "model": "claude-sonnet-5-5",
     "name": "Claude"
-  },
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {}
+  }
 }
