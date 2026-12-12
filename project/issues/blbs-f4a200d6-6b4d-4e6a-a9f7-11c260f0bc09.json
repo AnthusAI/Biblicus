@@ -1,0 +1,25 @@
+{
+  "id": "blbs-f4a200d6-6b4d-4e6a-a9f7-11c260f0bc09",
+  "title": "Scope decisions: roadmap, dashboard, Cyclotron, coverage policy",
+  "description": "Review findings 5 and 6, decisions section. These need Ryan's decision before implementation. Each child records the decision and the follow-up.",
+  "type": "epic",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:57:45.927142Z",
+  "updated_at": "2026-12-12T15:57:45.927419Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

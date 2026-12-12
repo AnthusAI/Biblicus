@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "60f6281b-0ca5-4b68-beba-c683c3c263ad",
+  "issue_id": "blbs-aaddd52d-0646-4946-9f99-1f09df618429",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:58:11.995Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Release step: fail unless PyPI version equals the tag",
+    "description": "Add a post-publish job to the release workflow that polls PyPI (bounded retries) and fails loudly if the published version differs from the tag or never appears. Acceptance: workflow job exists; tested against 1.17.0 and a deliberately wrong tag in a dry run.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "blbs-2fef6501-03ee-40e0-98f4-ba249b882811",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}
