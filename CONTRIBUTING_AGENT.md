@@ -268,7 +268,9 @@ Branches have fixed roles.
 
 Open pull requests against `develop` for product work. Merge them there as soon as review is addressed and CI is green.
 
-Project management does not need a pull request. Kanbus issues, comments, status changes and `project/wiki` pages are committed on `develop` and pushed, with no feature branch, pull request or review loop. Do not mix board files into a product pull request; land the board on `develop` first.
+Planning-only board changes (filing issues, comments, reprioritising, `project/wiki` pages) are committed on `develop` and pushed, with no feature branch or pull request. Do not mix them into a product pull request.
+
+The pull request that fixes an issue closes that issue. Set the issue to `closed` with a comment naming the pull request in the same branch, and run `kbs commit` before opening the pull request. Never leave a fix merged with its issue `open` or `in_progress`: a second closing pull request has no owner and the board drifts. The only exception is work that must wait for a later release or a consumer change; say so in a comment and leave the issue `blocked`, not `in_progress`.
 
 Never commit product code directly to `main` or `develop`.
 Name the Kanbus issue in the branch name or the pull request description so code stays linked to intent.
