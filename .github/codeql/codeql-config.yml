@@ -5,7 +5,6 @@ queries:
 
 paths:
   - src
-  - apps/dashboard/src
 
 paths-ignore:
   - "**/node_modules/**"
