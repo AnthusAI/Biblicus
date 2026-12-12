@@ -1,0 +1,25 @@
+{
+  "id": "blbs-3723d1c9-9695-4253-8c8d-a3f297f0ec27",
+  "title": "analyze topics accepts precomputed embeddings",
+  "description": "Asked for by Papyrus initiative PPY-2bb2a9 (trend discovery), story PPY-db5dfc.\n\n`analyze topics` calls `topic_model.fit_transform(texts)` (src/biblicus/analysis/topic_modeling.py), so BERTopic embeds every document on every fit. Papyrus already stores one summary vector per Reference, written once per text version, and wants to run many small fits (one per Section and period) without embedding anything again.\n\nScope:\n- A configuration option naming a file of document id to vector (and its dimension). When given, the vectors are passed to `fit_transform(texts, embeddings=...)` in document order and no embedding model is loaded.\n- A document with no vector in the file is an error that names it; nothing is embedded as a substitute.\n- The manifest records the vector source and its hash.\n- The outputs (assignments, keywords, representation-model labels, representative documents) are the same shape as today.\n- Works without torch or sentence-transformers installed when vectors are given.\n- Docs: docs/topic-modeling.md.\n\nScope boundary (AGENTS.md): Biblicus produces the analysis; where vectors come from and what is done with topics belongs to Papyrus.\n\n```gherkin\nFeature: Topic modeling from precomputed embeddings\n\n  Scenario: Supplied vectors are used and nothing is embedded\n    Given a corpus of documents and a file with one vector per document\n    When topic modeling runs with that file\n    Then topics are produced\n    And no embedding model is loaded\n\n  Scenario: A missing vector is an error\n    Given a vector file that lacks one document\n    When topic modeling runs\n    Then it fails naming that document\n\n  Scenario: The manifest records the vector source\n    When topic modeling runs with a vector file\n    Then the manifest names the file and its hash\n\n  Scenario: Without a vector file nothing changes\n    When topic modeling runs with no vector file\n    Then documents are embedded as before\n```",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T06:47:07.001590Z",
+  "updated_at": "2026-12-12T06:53:53.063145Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-fable-5-2",
+    "name": "trend-discovery planning agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
