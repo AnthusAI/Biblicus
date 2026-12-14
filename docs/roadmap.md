@@ -123,12 +123,13 @@ Deliverables:
 - A pre-release smoke run of every model-backed command on a fixed sample of real corpus documents.
 - Integration scenarios that run the real model in continuous integration.
 - Human-labelled gold documents for typed extraction, and recorded dropped-span rates.
-- A separate review identity for pull requests from `develop` to `main`.
 - Papyrus pin bumps on every Biblicus release.
+
+Independent review of release pull requests is out of scope here: it will be handled by a separate organisation-wide project that covers all Anthus repositories.
 
 Acceptance checks:
 
-- A release cannot publish a package that differs from its tag, and cannot merge without a second identity's approval.
+- A release cannot publish a package that differs from its tag.
 - Papyrus runs the latest released Biblicus within one release.
 
 ### The supervised topic-classifier loop stays
