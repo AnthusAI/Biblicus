@@ -3,7 +3,7 @@
   "title": "Restore 100% coverage and fix coverage harness",
   "description": "",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "assignee": null,
   "creator": "Ryan Alyn Porter",
@@ -16,19 +16,25 @@
       "author": "unknown",
       "text": "Coverage restored to 99% in https://github.com/AnthusAI/Biblicus/pull/59.",
       "created_at": "2026-10-17T00:43:18.095505Z",
-      "comment_type": "default",
-      "data": {},
-      "agent": null
+      "comment_type": "default"
+    },
+    {
+      "id": "3de2b8fe-b2a1-47b4-8f89-cb776b15785c",
+      "author": "unknown",
+      "text": "Superseded by blbs-1df1f7: the enforced floor is 98%, documented in AGENTS.md. Raising it to 100 can be refiled as a new task.",
+      "created_at": "2026-12-14T20:50:15.736362Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-02-15T17:34:00.173860Z",
-  "updated_at": "2026-10-17T00:43:18.095635Z",
-  "closed_at": null,
+  "updated_at": "2026-12-14T20:50:16.098083Z",
+  "closed_at": "2026-12-14T20:50:16.097840Z",
   "right_now_summary": null,
   "right_now_updated_at": null,
   "custom": {
-    "beads_owner": "rap@endymion.com"
+    "beads_owner": "rap@endymion.com",
+    "project_label": "blbs",
+    "source": "shared"
   },
-  "agent": null,
   "agent_assignment": null
 }

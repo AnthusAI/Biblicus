@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "fe0f3318-15ea-4587-94c1-bf06c8f42e85",
+  "issue_id": "Biblicus-5rt",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-14T20:50:15.736Z",
+  "actor_id": "unknown",
+  "payload": {
+    "comment_id": "3de2b8fe-b2a1-47b4-8f89-cb776b15785c",
+    "comment_author": "unknown"
+  }
+}
