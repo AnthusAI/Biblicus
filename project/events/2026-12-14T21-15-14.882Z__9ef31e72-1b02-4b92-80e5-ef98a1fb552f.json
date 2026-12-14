@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "9ef31e72-1b02-4b92-80e5-ef98a1fb552f",
+  "issue_id": "blbs-ceec8016-9a46-482c-b7e2-454c6e83f775",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-14T21:15:14.882Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Delete the 24 merged remote branches left from before auto-delete",
+    "description": "git branch -r --merged origin/develop (excluding develop, main) lists 24 branches. The sandbox API refuses ref deletes, so run through Remote Control with Ryan's gh credentials. Skip any branch with an open PR.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "blbs-b092828a-db98-4b52-9a1a-ffdd4dc2aea7",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}
