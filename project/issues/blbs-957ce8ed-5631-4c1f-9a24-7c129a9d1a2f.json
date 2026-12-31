@@ -1,0 +1,25 @@
+{
+  "id": "blbs-957ce8ed-5631-4c1f-9a24-7c129a9d1a2f",
+  "title": "Board hygiene: make the Kanbus board tell the truth",
+  "description": "Review finding 3. Six issues are open or in_progress for shipped work, closing takes a second PR nobody owns, and 34 open Dependabot/Snyk items bury real work. Done when: board matches merged PRs, the feature PR closes its own issue by rule, and dependency-alert noise is separated from planned work. Acceptance: no issue is open/in_progress whose fix is on main; AGENTS.md and CONTRIBUTING_AGENT.md state the close-in-the-feature-PR rule.",
+  "type": "epic",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:57:44.805984Z",
+  "updated_at": "2026-12-12T15:57:44.807248Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

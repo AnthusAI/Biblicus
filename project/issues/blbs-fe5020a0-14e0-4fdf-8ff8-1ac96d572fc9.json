@@ -1,0 +1,25 @@
+{
+  "id": "blbs-fe5020a0-14e0-4fdf-8ff8-1ac96d572fc9",
+  "title": "Automatic Papyrus pin-bump PR on each Biblicus release",
+  "description": "Add a release-workflow step that opens a Papyrus PR updating the Biblicus pin in pyproject, lock and image. Needs a token scoped to Papyrus. Depends on the 1.17.0 bump being done by hand first.",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-2fef6501-03ee-40e0-98f4-ba249b882811",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:13.159987Z",
+  "updated_at": "2026-12-12T15:58:13.160263Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

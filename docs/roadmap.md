@@ -96,58 +96,50 @@ What Tactus uses:
 
 Tactus is a consumer. Biblicus must keep these imports stable within a major version. A change that breaks one of them is a breaking change and needs a major version bump.
 
-## Next: curation surface, consumer contract, and learned decisions
+## Direction
 
-Papyrus, the automated newsroom, uses Biblicus for curation. It calls the `biblicus` command by subprocess. The next work makes that use first-class and moves learned decisions out of Biblicus.
+Decided by Ryan on 12 December 2026: Biblicus is the analysis backend for Papyrus, with a public face. Papyrus calls it through the typed `biblicus.api` contract, and features that Papyrus needs for curation, trend discovery and knowledge runs are in scope. General-library use is welcome, but a generic feature does not outrank a Papyrus need.
 
-### Curation surface on main
+What belongs where:
 
-Goal: land the curation commands Papyrus already depends on, so that every command it calls exists on `main` and is specified.
+- Biblicus owns corpus structure, extraction pipelines, retrieval, topic modeling, topic trends and curation scoring: analysis that runs on a corpus and needs no editorial context.
+- Papyrus owns story and publication decisions, and any step that calls an external model service on behalf of the newsroom. Pulling out people, companies and other entities is in this group: Papyrus's weekly run does it itself.
+- Biblicus's typed extractor is frozen. It gets no new work, and nothing is deleted until Tactus's use of it has been checked.
 
-Deliverables:
+Consequences:
 
-- These command groups, landed from their branches: taxonomy, steering, topic classifier, topic context and trends, summarize (map-reduce), article text, and block context packs.
-- Behavior specifications and documentation for each command group.
+- New analysis features are specified by the Papyrus issue that needs them and carry a link to it.
+- Every release is verified against the Papyrus consumer, not only against Tactus.
+- Features that serve no Papyrus or documented public use are candidates for removal.
 
-Acceptance checks:
+## Shipped since October
 
-- Every command Papyrus calls runs from a released Biblicus, not from a branch.
-- Each command group has end-to-end behavior specifications and full test coverage.
+- Curation commands landed on `main`, with the typed `biblicus.api` consumer contract and published schemas.
+- Typed entity extraction, typed relations, entity resolution and `member_of` relations (1.16.0), with span fixes in 1.16.1 and 1.16.2.
+- Weekly topic-trend bins with stable cluster identity (1.16.0).
+- Topic modeling from precomputed embeddings, with label-model usage reporting (1.17.0).
 
-### Consumer contract for Papyrus
+## Next: verification and release integrity
 
-Goal: give Papyrus one stable, typed way to call Biblicus, with no guessing about paths or output shapes.
-
-Deliverables:
-
-- A `biblicus.api` module with a Pydantic request model and a Pydantic response model for each command Papyrus uses.
-- `Corpus` methods that return the paths Papyrus needs (items, extraction snapshots, analysis outputs), so Papyrus never builds corpus paths by hand.
-- Papyrus extension fields stored under `metadata.papyrus` on each item. Biblicus stores and returns them. It does not interpret them.
-- Removal of the compatibility shims on both sides once the contract is in use.
-
-Acceptance checks:
-
-- Command output validates against the response models in `biblicus.api`.
-- Papyrus reads corpus paths only through `Corpus` methods.
-- No item metadata written by Papyrus lives outside `metadata.papyrus`.
-- Neither project keeps a shim for the old call shapes.
-
-### Learned decisions move to Cyclotron
-
-Goal: stop learning human judgments inside Biblicus. Cyclotron (AnthusAI/Cyclotron) owns one recurring yes or no decision that learns from human review, such as whether a source is relevant or whether a proposal should be accepted.
+Goal: make releases trustworthy. The December review found that nothing independent checks merged work before it publishes to PyPI.
 
 Deliverables:
 
-- Biblicus supplies features for each item: extracted text, item metadata, and topic signals.
-- Cyclotron makes the decision and learns from reviews.
-- Papyrus owns the reviewers, the review record, and the review interface.
-- Relevance and proposal acceptance logic that learns from labels is removed from Biblicus.
+- A release check that fails unless PyPI serves the tagged version.
+- A pre-release smoke run of every model-backed command on a fixed sample of real corpus documents.
+- Integration scenarios that run the real model in continuous integration.
+- Papyrus pin bumps on every Biblicus release.
+
+Independent review of release pull requests is out of scope here: it will be handled by a separate organisation-wide project that covers all Anthus repositories.
 
 Acceptance checks:
 
-- Biblicus has no code that fits a model to human labels for relevance or proposal acceptance.
-- The features Biblicus supplies are deterministic for the same corpus state and extraction snapshot.
-- Documentation shows the hand-off: Biblicus produces features, Cyclotron decides, Papyrus reviews.
+- A release cannot publish a package that differs from its tag.
+- Papyrus runs the latest released Biblicus within one release.
+
+### The supervised topic-classifier loop stays
+
+The October plan moved learned relevance decisions to Cyclotron and removed the supervised loop and `recommendation` labels. Papyrus does depend on both, so they stay. The Cyclotron shadow comparison produced no result in seven weeks, and the board issues for it (blbs-67eb7d, blbs-ca6f88) were closed on 12 December as "keeping the supervised loop". Revisit if a Cyclotron comparison is ever recorded.
 
 ## Later: alternate backends and hosting modes
 

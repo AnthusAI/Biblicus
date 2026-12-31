@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "b528e240-792d-4e24-ae7f-9b328181b810",
+  "issue_id": "blbs-c76b56c3-c38c-46ae-aa93-8aa887cf5cd5",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:58:15.468Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Human-label 50 to 100 documents for typed extraction and re-score",
+    "description": "Gold labels for the GLiNER2 default were Claude-written, 12 of 142 spot-checked, threshold picked after seeing them. Needs a human labeller (Ryan decides who). Re-score, re-choose the 0.7 threshold on a held-out split, and update the evaluation doc.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "blbs-0b30d0ff-8ee9-4ed6-80a7-8eca9aa89397",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}

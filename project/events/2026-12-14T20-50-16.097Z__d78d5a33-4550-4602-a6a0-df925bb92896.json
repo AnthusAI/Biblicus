@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "d78d5a33-4550-4602-a6a0-df925bb92896",
+  "issue_id": "Biblicus-5rt",
+  "event_type": "state_transition",
+  "occurred_at": "2026-12-14T20:50:16.097Z",
+  "actor_id": "unknown",
+  "payload": {
+    "from_status": "open",
+    "to_status": "closed"
+  }
+}

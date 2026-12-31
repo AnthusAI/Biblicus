@@ -1,0 +1,25 @@
+{
+  "id": "blbs-0b30d0ff-8ee9-4ed6-80a7-8eca9aa89397",
+  "title": "Test realism: model-backed behaviour proven on real data",
+  "description": "Review finding 2. 100% coverage did not prevent a production crash from a real GLiNER2 span; the only real-model scenario is excluded from CI; the default model was chosen on Claude-written gold labels. Done when: a real-document smoke run gates releases, integration scenarios run in CI, human labels exist for typed extraction, and dropped-span rates are visible.",
+  "type": "epic",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:57:45.558110Z",
+  "updated_at": "2026-12-12T15:57:45.558431Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

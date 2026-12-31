@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "09553ed2-b303-4552-80b2-8c92a889b48e",
+  "issue_id": "blbs-3411ad53-5a30-4a89-af6c-fa08bc0efc40",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:58:13.969Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Independent review identity for develop to main PRs",
+    "description": "Create a bot account or GitHub App for a review agent; require one approval on develop to main PRs only; run the review in a session with no implementation context. Needs Ryan to create the identity and change the ruleset. Acceptance: a release PR cannot merge without an approval from a different identity than the author.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "blbs-2fef6501-03ee-40e0-98f4-ba249b882811",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "blbs-b092828a-db98-4b52-9a1a-ffdd4dc2aea7",
+  "title": "Public repo hygiene",
+  "description": "Review finding 6. Stale GitHub issues, agent session reports published as docs, history leaks, auto-delete of merged branches.",
+  "type": "epic",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:57:46.259439Z",
+  "updated_at": "2026-12-12T15:57:46.259717Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

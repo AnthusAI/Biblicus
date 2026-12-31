@@ -1,0 +1,25 @@
+{
+  "id": "blbs-1e8b1be0-76f8-4cd3-822a-6da98fa2e380",
+  "title": "Decide dashboard: repair with CI or delete",
+  "description": "apps/dashboard depends on file:/Users/... , cannot build elsewhere, no CI, holds blocked P0 lockfile alerts. Needs Ryan's decision (recommendation: delete). Resolves 3c3121 and related alerts.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-f4a200d6-6b4d-4e6a-a9f7-11c260f0bc09",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T15:58:16.521270Z",
+  "updated_at": "2026-12-12T15:58:16.521624Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

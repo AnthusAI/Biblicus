@@ -1,0 +1,33 @@
+{
+  "id": "blbs-ef2b8ea8-b2f0-49b4-9cf0-29073eaf16dc",
+  "title": "Reconcile board with merged PRs and close shipped issues",
+  "description": "Close 082185 (PR 122, 1.16.2), 20d4d9 (PR 119, 1.16.1), 322f41 (merged 9 Dec), 3723d1 and 7e347d (1.17.0), 7032b6 (live since 22 Oct), and 3c3121 only if dashboard decision lands. Verify each against merged PRs before closing; add the PR number as a comment. Acceptance: kanbus list --status in_progress shows only work with an open PR.",
+  "type": "task",
+  "status": "closed",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "blbs-957ce8ed-5631-4c1f-9a24-7c129a9d1a2f",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "b60e9093-d060-4553-878b-aa7b29335230",
+      "author": "unknown",
+      "text": "Done in the board reconciliation PR for 12 Dec; PR 118 superseded.",
+      "created_at": "2026-12-12T15:58:56.006392Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-12T15:58:10.361046Z",
+  "updated_at": "2026-12-12T15:58:56.440867Z",
+  "closed_at": "2026-12-12T15:58:56.440404Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "name": "review-planning"
+  }
+}

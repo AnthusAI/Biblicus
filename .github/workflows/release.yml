@@ -64,3 +64,27 @@ jobs:
         with:
           packages-dir: dist
           password: ${{ secrets.PYPI_TOKEN }}
+
+  verify_pypi_matches_tag:
+    needs: [release, publish_pypi]
+    if: ${{ needs.release.outputs.released == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Fail unless PyPI serves the released version
+        env:
+          RELEASED_TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          expected_version="${RELEASED_TAG#v}"
+          for attempt in $(seq 1 20); do
+            served_version="$(curl -fsS https://pypi.org/pypi/biblicus/json | python3 -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])')"
+            if [ "$served_version" = "$expected_version" ]; then
+              echo "PyPI serves biblicus $served_version, matching tag $RELEASED_TAG"
+              exit 0
+            fi
+            echo "Attempt $attempt: PyPI serves $served_version, expected $expected_version"
+            sleep 30
+          done
+          echo "::error::Tag $RELEASED_TAG was released but PyPI never served biblicus $expected_version"
+          exit 1

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "7db75771-2080-4d7f-a988-2a2ab3cf081d",
+  "issue_id": "blbs-2b44099b-3d7d-4d1c-b850-d3c77193f89c",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T15:58:11.140Z",
+  "actor_id": "unknown",
+  "payload": {
+    "title": "Separate dependency-alert issues from planned work",
+    "description": "34 open Dependabot/Snyk issues bury real work. Add a label (security-alert) and make default board views and the weekly report exclude them; close alerts already fixed. Acceptance: kanbus list default view shows planned work only.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "blbs-957ce8ed-5631-4c1f-9a24-7c129a9d1a2f",
+    "labels": [],
+    "agent": {
+      "platform": "claude_code",
+      "model": "claude-sonnet-5-5",
+      "name": "review-planning"
+    }
+  }
+}

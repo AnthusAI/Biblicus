@@ -23,17 +23,6 @@ It can be used alongside LangGraph, Tactus, Pydantic AI, any agent framework, or
 
 See [retrieval augmented generation overview] for a short introduction to the idea.
 
-## Web Dashboard
-
-The [Dashboard app](apps/dashboard/) provides a real-time web interface for viewing and managing your corpus data, powered by AWS Amplify Gen 2. Features include:
-
-- Browse corpus catalog items with filtering by tags and media type
-- View extraction snapshots and track progress in real-time
-- Automatic catalog sync after extraction runs
-- GSAP-animated, responsive React interface
-
-See [apps/dashboard/README.md](apps/dashboard/README.md) for setup and deployment instructions.
-
 ## Analysis highlights
 
 - `biblicus analyze markov` learns a directed, weighted state transition graph over segmented text.
