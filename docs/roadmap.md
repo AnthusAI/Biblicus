@@ -100,6 +100,12 @@ Tactus is a consumer. Biblicus must keep these imports stable within a major ver
 
 Decided by Ryan on 12 December 2026: Biblicus is the analysis backend for Papyrus, with a public face. Papyrus calls it through the typed `biblicus.api` contract, and features that Papyrus needs for curation, trend discovery and knowledge runs are in scope. General-library use is welcome, but a generic feature does not outrank a Papyrus need.
 
+What belongs where:
+
+- Biblicus owns corpus structure, extraction pipelines, retrieval, topic modeling, topic trends and curation scoring: analysis that runs on a corpus and needs no editorial context.
+- Papyrus owns story and publication decisions, and any step that calls an external model service on behalf of the newsroom. Pulling out people, companies and other entities is in this group: Papyrus's weekly run does it itself.
+- Biblicus's typed extractor is frozen. It gets no new work, and nothing is deleted until Tactus's use of it has been checked.
+
 Consequences:
 
 - New analysis features are specified by the Papyrus issue that needs them and carry a link to it.
@@ -122,7 +128,6 @@ Deliverables:
 - A release check that fails unless PyPI serves the tagged version.
 - A pre-release smoke run of every model-backed command on a fixed sample of real corpus documents.
 - Integration scenarios that run the real model in continuous integration.
-- Human-labelled gold documents for typed extraction, and recorded dropped-span rates.
 - Papyrus pin bumps on every Biblicus release.
 
 Independent review of release pull requests is out of scope here: it will be handled by a separate organisation-wide project that covers all Anthus repositories.
